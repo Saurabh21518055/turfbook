@@ -165,3 +165,65 @@ public class JwtUtil {
         return expiration.before(new Date());
     }
 }
+
+//--
+//package com.turfbook.config;
+//
+//import io.jsonwebtoken.*;
+//import io.jsonwebtoken.security.Keys;
+//import org.springframework.beans.factory.annotation.Value;
+//import org.springframework.stereotype.Component;
+//
+//import java.security.Key;
+//import java.util.Date;
+//
+//@Component
+//public class JwtUtil {
+//
+//    private final Key key;
+//
+//    // Inject secret from application.properties
+//    public JwtUtil(@Value("${jwt.secret}") String secret) {
+//        this.key = Keys.hmacShaKeyFor(secret.getBytes());  // 🔥 FIXED KEY (IMPORTANT)
+//    }
+//
+//    // Generate token with ROLE
+//    public String generateToken(String username, String role) {
+//        return Jwts.builder()
+//                .setSubject(username)
+//                .claim("role", role)
+//                .setIssuedAt(new Date())
+//                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60)) // 1 hour
+//                .signWith(key)
+//                .compact();
+//    }
+//
+//    public String extractUsername(String token) {
+//        return Jwts.parserBuilder()
+//                .setSigningKey(key)
+//                .build()
+//                .parseClaimsJws(token)
+//                .getBody()
+//                .getSubject();
+//    }
+//
+//    public String extractRole(String token) {
+//        return Jwts.parserBuilder()
+//                .setSigningKey(key)
+//                .build()
+//                .parseClaimsJws(token)
+//                .getBody()
+//                .get("role", String.class);
+//    }
+//
+//    public boolean isTokenExpired(String token) {
+//        Date expiry = Jwts.parserBuilder()
+//                .setSigningKey(key)
+//                .build()
+//                .parseClaimsJws(token)
+//                .getBody()
+//                .getExpiration();
+//        return expiry.before(new Date());
+//    }
+//}
+//

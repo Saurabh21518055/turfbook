@@ -1,6 +1,6 @@
 package com.turfbook.dto;
 
-public class OwnerResponseDto {
+public class OwnerResponseDto {// at admin side to see details of owner
     private Long id;
     private String ownerName;
     private String contactNo;

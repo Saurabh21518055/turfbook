@@ -1,7 +1,7 @@
 package com.turfbook.dto;
 
 import java.util.List;
-
+//its in availabee turfs
 public class TurfDTO {
 
     private Long turfId;

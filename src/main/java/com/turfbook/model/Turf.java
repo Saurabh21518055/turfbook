@@ -242,6 +242,8 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 @Entity
 @Table(name = "turfs")
 public class Turf {
@@ -280,12 +282,20 @@ public class Turf {
     // NEW — Rating
     private Double rating = 0.0;
 
-    // OneToMany relationship to TurfImage
-    @OneToMany(mappedBy = "turf", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<TurfImage> images;
-
+//    // OneToMany relationship to TurfImage
+//    @OneToMany(mappedBy = "turf", cascade = CascadeType.ALL, orphanRemoval = true)
+//    private List<TurfImage> images;
+//
 //    @OneToMany(mappedBy = "turf", cascade = CascadeType.ALL, orphanRemoval = true)
 //    private List<Slot> slots;
+    @OneToMany(mappedBy = "turf", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference
+    private List<TurfImage> images;
+
+    @OneToMany(mappedBy = "turf", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference
+    private List<Slot> slots;
+
 
     // ---------------- GETTERS & SETTERS --------------------
 
@@ -352,13 +362,13 @@ public class Turf {
     public void setImages(List<TurfImage> images) {
         this.images = images;
     }
-//    public List<Slot> getSlots() {
-//        return slots;
-//    }
-//
-//    public void setSlots(List<Slot> slots) {
-//        this.slots = slots;
-//    }
+    public List<Slot> getSlots() {
+        return slots;
+    }
+
+    public void setSlots(List<Slot> slots) {
+        this.slots = slots;
+    }
 }
 
 

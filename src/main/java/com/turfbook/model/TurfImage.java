@@ -1,5 +1,7 @@
 package com.turfbook.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import jakarta.persistence.*;
 
 @Entity
@@ -10,9 +12,7 @@ public class TurfImage {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long imageId;
 
-    @ManyToOne
-    @JoinColumn(name = "turf_id")
-    private Turf turf;
+    
 
     @Lob
     @Column(name = "image_data", columnDefinition = "LONGBLOB")
@@ -20,6 +20,18 @@ public class TurfImage {
 
     private String imageFileName;
     private String imageContentType;
+
+//    @ManyToOne
+//    @JoinColumn(name = "turf_id")
+//    private Turf turf;
+//    
+    @ManyToOne
+    @JoinColumn(name = "turf_id")
+    @JsonBackReference
+    private Turf turf;
+    
+//    @Transient  // will NOT be saved in DB
+//    private String imageUrl; // FOR FRONTEND
 
 
     // --- GETTERS & SETTERS ---
@@ -63,4 +75,11 @@ public class TurfImage {
     public void setImageContentType(String imageContentType) {
         this.imageContentType = imageContentType;
     }
+//    public String getImageUrl() {
+//        return imageUrl;
+//    }
+//
+//    public void setImageUrl(String imageUrl) {
+//        this.imageUrl = imageUrl;
+//    }
 }

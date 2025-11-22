@@ -18,11 +18,12 @@ public class TurfController {
     @Autowired
     private TurfService turfService;
 
-    @GetMapping("/approved")
+    @GetMapping("/approved")//shows aproved turf in available turfs
     public List<TurfDTO> getApprovedTurfs() {
         return turfService.getAllApprovedTurfs();
     }
-    @GetMapping("/{id}")
+   
+    @GetMapping("/{id}")// click on availble details .. it fetch details of that turf
     public TurfDetailsDTO getTurfDetails(@PathVariable Long id) {
     	System.out.println("apu hitt suscee");
         return turfService.getTurfById(id);

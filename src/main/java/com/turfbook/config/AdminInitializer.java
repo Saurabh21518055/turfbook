@@ -25,7 +25,7 @@ public class AdminInitializer {
             admin.setPasswordHash(passwordEncoder.encode("munna@123")); // Encrypt and set default password
             adminRepo.save(admin); // Save admin to the database
 
-            System.out.println("⭐ Default Admin Created: admin@gmail.com / admin123"); // Print confirmation
+//            System.out.println("⭐ Default Admin Created: admin@gmail.com / admin123"); // Print confirmation
         }
     }
 }

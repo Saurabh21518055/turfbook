@@ -82,6 +82,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 @Entity
 @Table(name = "slots")
 public class Slot {
@@ -90,9 +92,7 @@ public class Slot {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long slotId;
 
-    @ManyToOne
-    @JoinColumn(name = "turf_id")
-    private Turf turf;
+   
 
     private LocalDate slotDate;
     private LocalTime startTime;
@@ -115,8 +115,14 @@ public class Slot {
 
     // NEW — Advance payment %
     private Double advancePaymentPercentage;
-
-
+//    @ManyToOne
+//    @JoinColumn(name = "turf_id")
+//    private Turf turf;
+   
+    @ManyToOne
+    @JoinColumn(name = "turf_id")
+    @JsonBackReference
+    private Turf turf;
     // ---------------- GETTERS & SETTERS --------------------
 
     public Long getSlotId() { return slotId; }
