@@ -46,13 +46,18 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.turfbook.dto.SlotDTO;
+import com.turfbook.dto.UpdateTurfTimingRequestDto;
+import com.turfbook.exception.InvalidTimeException;
 import com.turfbook.model.Slot;
 import com.turfbook.repository.SlotRepository;
 import com.turfbook.service.SlotService;
+
+import jakarta.validation.Valid;
 
 
 //@RestController
@@ -202,5 +207,28 @@ public class SlotController {
         slotService.saveSlot(slot);
         return ResponseEntity.ok("Slot status updated to: " + newStatus);
     }
+    ///-----owner slot update
+//    @PutMapping("/owner/update-slot-timing")
+//    public ResponseEntity<String> updateTurfSlotTiming(
+//            @Valid @RequestBody UpdateTurfTimingRequestDto request) {
+//
+//        slotService.updateTurfSlotTiming(request);
+//
+//        return ResponseEntity.ok("Turf slot timing updated and missing future slots regenerated successfully.");
+//    }
+    @PutMapping("/owner/update-slot-timing")
+    public ResponseEntity<String> updateTurfSlotTiming(
+            @Valid @RequestBody UpdateTurfTimingRequestDto request) {
+        try {
+            slotService.updateTurfSlotTiming(request);
+            return ResponseEntity.ok("Turf slot timing updated successfully.");
+        } catch (InvalidTimeException ex) {
+            return ResponseEntity.badRequest().body(ex.getMessage()); // show exact conflict
+        } catch (Exception ex) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                 .body("Unexpected error: " + ex.getMessage());
+        }
+    }
+
 }
 

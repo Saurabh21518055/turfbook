@@ -61,7 +61,10 @@ public class GlobalExceptionHandler {
         error.put("timestamp", LocalDateTime.now());
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
-    
+    @ExceptionHandler(InvalidTimeException.class)
+    public ResponseEntity<?> handleInvalidTimeException(InvalidTimeException ex) {
+        return ResponseEntity.status(400).body(ex.getMessage());
+    }
     
 	
     // 🎯 Alternate, more detailed JSON error response examples (currently commented out)

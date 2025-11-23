@@ -1,6 +1,7 @@
 package com.turfbook.repository;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,4 +26,8 @@ public interface SlotRepository extends JpaRepository<Slot, Long> {
 //	     List<Slot> findByTurf_TurfIdAndSlotDate(Long turfId, LocalDate slotDate);
 
 		Optional<Owner> findByTurf_Owner_OwnerId(Long ownerId);
+
+		List<Slot> findByTurfAndSlotDateAfter(Turf turf, LocalDate minusDays);
+
+		boolean existsByTurfAndSlotDateAndStartTime(Turf turf, LocalDate date, LocalTime current);
 }
