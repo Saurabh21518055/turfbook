@@ -42,106 +42,207 @@ public class TurfController {
     public TurfDetailsDTO getTurfDetails(@PathVariable Long id) {
         return turfService.getTurfById(id);
     }
-   
-
-   @GetMapping("edit_turf/{turfId}")
-    public ResponseEntity<EditTurfRequestDto> getTurfDetailsForEdit(@PathVariable Long turfId) {
-        Turf turf = turfRepository.findById(turfId)
-                .orElseThrow(() -> new RuntimeException("Turf not found"));
-
-        EditTurfRequestDto dto = new EditTurfRequestDto();
-        dto.setTurfName(turf.getTurfName());
-        dto.setTurfSize(turf.getTurfSize());
-        dto.setLocationUrl(turf.getLocationUrl());
-        dto.setPricePerHour(turf.getPricePerHour());
-        dto.setDiscount(turf.getDiscount() != null ? turf.getDiscount().intValue() : null);
-        dto.setAdvancePaymentPercentage(turf.getAdvancePaymentPercentage() != null ? turf.getAdvancePaymentPercentage().intValue() : null);
-        dto.setTournamentPrice(turf.getTournamentSlotPrice());
-
-        // Suppose you want prices for a particular date, e.g., today or a fixed date.
-        LocalDate slotDate = LocalDate.now(); // or any date you want
-
-        // Fetch prices by slot type
-        dto.setMorningPrice(fetchSlotPrice(turfId, "Morning", slotDate));
-        dto.setAfternoonPrice(fetchSlotPrice(turfId, "Afternoon", slotDate));
-        dto.setEveningPrice(fetchSlotPrice(turfId, "Evening", slotDate));
-        dto.setNightPrice(fetchSlotPrice(turfId, "Night", slotDate));
-
-        return ResponseEntity.ok(dto);
-    }
-
-    private Double fetchSlotPrice(Long turfId, String slotType, LocalDate slotDate) {
-        List<Slot> slots = slotRepository.findSlotsByTurfIdAndTypeAndDate(turfId, slotType, slotDate);
-        if (slots.isEmpty()) return null;
-        // Assuming the first slot’s finalPrice as the price for that slot type
-        return slots.get(0).getFinalPrice();
-    }
 
 
-    
-    @PutMapping("update-turf/{turfId}")
-    public ResponseEntity<String> updateTurf(@PathVariable Long turfId,
-                                             @RequestBody EditTurfRequestDto dto) {
-
-        // Fetch turf
-        Turf turf = turfRepository.findById(turfId)
-                .orElseThrow(() -> new RuntimeException("Turf not found"));
-
-        // Update turf fields
-        turf.setTurfName(dto.getTurfName());
-        turf.setTurfSize(dto.getTurfSize());
-        turf.setLocationUrl(dto.getLocationUrl());
-        turf.setPricePerHour(dto.getPricePerHour());
-        turf.setDiscount(dto.getDiscount() != null ? dto.getDiscount().floatValue() : null);
-        turf.setAdvancePaymentPercentage(dto.getAdvancePaymentPercentage() != null ? dto.getAdvancePaymentPercentage().doubleValue() : null);
-        turf.setTournamentSlotPrice(dto.getTournamentPrice());
-
-        turfRepository.save(turf);
-
-        // Update slots by type
-        updateSlotPrice(turfId, "Morning", dto.getMorningPrice());
-        updateSlotPrice(turfId, "Afternoon", dto.getAfternoonPrice());
-        updateSlotPrice(turfId, "Evening", dto.getEveningPrice());
-        updateSlotPrice(turfId, "Night", dto.getNightPrice());
-
-        return ResponseEntity.ok("Turf and slot prices updated successfully");
-    }
-
-//    private void updateSlotPrice(Long turfId, String slotType, Double newPrice) {/// aply discount also
-//        if (newPrice == null) return;
+//   @GetMapping("edit_turf/{turfId}")
+//    public ResponseEntity<EditTurfRequestDto> getTurfDetailsForEdit(@PathVariable Long turfId) {
+//        Turf turf = turfRepository.findById(turfId)
+//                .orElseThrow(() -> new RuntimeException("Turf not found"));
 //
-//        List<Slot> slots = slotRepository.findSlotsByTurfIdAndSlotType(turfId, slotType);
+//        EditTurfRequestDto dto = new EditTurfRequestDto();
+//        dto.setTurfName(turf.getTurfName());
+//        dto.setTurfSize(turf.getTurfSize());
+//        dto.setLocationUrl(turf.getLocationUrl());
+//        dto.setPricePerHour(turf.getPricePerHour());
+//        dto.setDiscount(turf.getDiscount() != null ? turf.getDiscount().intValue() : null);
+//        dto.setAdvancePaymentPercentage(turf.getAdvancePaymentPercentage() != null ? turf.getAdvancePaymentPercentage().intValue() : null);
+//        dto.setTournamentPrice(turf.getTournamentSlotPrice());
 //
+//        // Suppose you want prices for a particular date, e.g., today or a fixed date.
+//        LocalDate slotDate = LocalDate.now(); // or any date you want
+//
+//        // Fetch prices by slot type
+//        dto.setMorningPrice(fetchSlotPrice(turfId, "Morning", slotDate));
+//        dto.setAfternoonPrice(fetchSlotPrice(turfId, "Afternoon", slotDate));
+//        dto.setEveningPrice(fetchSlotPrice(turfId, "Evening", slotDate));
+//        dto.setNightPrice(fetchSlotPrice(turfId, "Night", slotDate));
+//
+//        return ResponseEntity.ok(dto);
+//    }
+//
+//    private Double fetchSlotPrice(Long turfId, String slotType, LocalDate slotDate) {
+//        List<Slot> slots = slotRepository.findSlotsByTurfIdAndTypeAndDate(turfId, slotType, slotDate);
+//        if (slots.isEmpty()) return null;
+//        // Assuming the first slot’s finalPrice as the price for that slot type
+//        return slots.get(0).getFinalPrice();
+//    }
+//
+//
+//    
+//
+//    @PutMapping("update-turf/{turfId}")
+//    public ResponseEntity<String> updateTurf(@PathVariable Long turfId,
+//                                             @RequestBody EditTurfRequestDto dto) {
+//
+//        // 1️⃣ Fetch turf
+//        Turf turf = turfRepository.findById(turfId)
+//                .orElseThrow(() -> new RuntimeException("Turf not found"));
+//
+//        // 2️⃣ Update turf fields
+//        turf.setTurfName(dto.getTurfName());
+//        turf.setTurfSize(dto.getTurfSize());
+//        turf.setLocationUrl(dto.getLocationUrl());
+//        turf.setPricePerHour(dto.getPricePerHour());
+//        turf.setDiscount(dto.getDiscount() != null ? dto.getDiscount().floatValue() : null);
+//        turf.setAdvancePaymentPercentage(dto.getAdvancePaymentPercentage() != null ? dto.getAdvancePaymentPercentage().doubleValue() : null);
+//        turf.setTournamentSlotPrice(dto.getTournamentPrice());
+//
+//        turfRepository.save(turf);
+//
+//        // 3️⃣ Update slots by type if owner provided a price for that type
+//        updateSlotPrice(turf, "Morning", dto.getMorningPrice());
+//        updateSlotPrice(turf, "Afternoon", dto.getAfternoonPrice());
+//        updateSlotPrice(turf, "Evening", dto.getEveningPrice());
+//        updateSlotPrice(turf, "Night", dto.getNightPrice());
+//
+//        return ResponseEntity.ok("Turf and slot prices updated successfully");
+//    }
+//
+//
+//    private void updateSlotPrice(Turf turf, String slotType, Double newPrice) {
+//
+//        List<Slot> slots = slotRepository.findSlotsByTurfIdAndSlotType(turf.getTurfId(), slotType);
 //        if (slots.isEmpty()) return;
 //
 //        for (Slot slot : slots) {
-//            slot.setBasePrice(newPrice);
-//            if (slot.getTurf().getDiscount() != null) {
-//                slot.setFinalPrice(newPrice * (1 - slot.getTurf().getDiscount() / 100));
-//            } else {
-//                slot.setFinalPrice(newPrice);
+//
+//            Double basePrice;
+//
+//            if (newPrice != null && newPrice > 0) {
+//                // 1️⃣ Owner set custom price → DO NOT apply discount
+//                basePrice = newPrice;
+//                slot.setBasePrice(newPrice);
+//
+//                slot.setDiscountPercent(0.0);  // No discount
+//                slot.setFinalPrice(basePrice); // final = base
 //            }
+//            else {
+//                // 2️⃣ Owner did NOT set price → Use turf price_per_hour + APPLY DISCOUNT
+//                basePrice = turf.getPricePerHour();
+//                slot.setBasePrice(basePrice);
+//
+//                Double discount = turf.getDiscount() != null ? turf.getDiscount().doubleValue() : 0.0;
+//                slot.setDiscountPercent(discount);
+//
+//                // Apply discount
+//                slot.setFinalPrice(basePrice * (1 - discount / 100));
+//            }
+//
+//            // Sync tournament & advance %
+//            slot.setTournamentPrice(turf.getTournamentSlotPrice());
+//            slot.setAdvancePaymentPercentage(turf.getAdvancePaymentPercentage());
 //        }
 //
 //        slotRepository.saveAll(slots);
 //    }
+//    
+    
 
-    private void updateSlotPrice(Long turfId, String slotType, Double newPrice) {
-        if (newPrice == null) return;
+    
+   
+        // ==================== FETCH TURF FOR EDIT ====================
+        @GetMapping("edit_turf/{turfId}")
+        public ResponseEntity<EditTurfRequestDto> getTurfDetailsForEdit(@PathVariable Long turfId) {
+            Turf turf = turfRepository.findById(turfId)
+                    .orElseThrow(() -> new RuntimeException("Turf not found"));
 
-        List<Slot> slots = slotRepository.findSlotsByTurfIdAndSlotType(turfId, slotType);
+            EditTurfRequestDto dto = new EditTurfRequestDto();
+            dto.setTurfName(turf.getTurfName());
+            dto.setTurfSize(turf.getTurfSize());
+            dto.setLocationUrl(turf.getLocationUrl());
+            dto.setPricePerHour(turf.getPricePerHour());
+            dto.setDiscount(turf.getDiscount() != null ? turf.getDiscount().intValue() : null);
+            dto.setAdvancePaymentPercentage(turf.getAdvancePaymentPercentage() != null ? turf.getAdvancePaymentPercentage().intValue() : null);
+            dto.setTournamentPrice(turf.getTournamentSlotPrice());
 
-        if (slots.isEmpty()) return;
+            LocalDate slotDate = LocalDate.now();
 
-        for (Slot slot : slots) {
-            slot.setBasePrice(newPrice);
-            slot.setFinalPrice(newPrice); // just set final price same as base price
+            // Fetch slot prices
+            dto.setMorningPrice(fetchSlotPrice(turfId, "Morning", slotDate));
+            dto.setAfternoonPrice(fetchSlotPrice(turfId, "Afternoon", slotDate));
+            dto.setEveningPrice(fetchSlotPrice(turfId, "Evening", slotDate));
+            dto.setNightPrice(fetchSlotPrice(turfId, "Night", slotDate));
+            dto.setOvernightPrice(fetchSlotPrice(turfId, "Overnight", slotDate)); // ✅ Overnight
+
+            return ResponseEntity.ok(dto);
         }
 
-        slotRepository.saveAll(slots);
+        // ==================== HELPER TO FETCH SLOT PRICE ====================
+        private Double fetchSlotPrice(Long turfId, String slotType, LocalDate slotDate) {
+            List<Slot> slots = slotRepository.findSlotsByTurfIdAndTypeAndDate(turfId, slotType, slotDate);
+            if (slots.isEmpty()) return null;
+            return slots.get(0).getFinalPrice();
+        }
+
+        // ==================== UPDATE TURF ====================
+        @PutMapping("update-turf/{turfId}")
+        public ResponseEntity<String> updateTurf(@PathVariable Long turfId,
+                                                 @RequestBody EditTurfRequestDto dto) {
+
+            Turf turf = turfRepository.findById(turfId)
+                    .orElseThrow(() -> new RuntimeException("Turf not found"));
+
+            // Update basic turf fields
+            turf.setTurfName(dto.getTurfName());
+            turf.setTurfSize(dto.getTurfSize());
+            turf.setLocationUrl(dto.getLocationUrl());
+            turf.setPricePerHour(dto.getPricePerHour());
+            turf.setDiscount(dto.getDiscount() != null ? dto.getDiscount().floatValue() : null);
+            turf.setAdvancePaymentPercentage(dto.getAdvancePaymentPercentage() != null ? dto.getAdvancePaymentPercentage().doubleValue() : null);
+            turf.setTournamentSlotPrice(dto.getTournamentPrice());
+
+            turfRepository.save(turf);
+
+            // Update slot prices including Overnight
+            updateSlotPrice(turf, "Morning", dto.getMorningPrice());
+            updateSlotPrice(turf, "Afternoon", dto.getAfternoonPrice());
+            updateSlotPrice(turf, "Evening", dto.getEveningPrice());
+            updateSlotPrice(turf, "Night", dto.getNightPrice());
+            updateSlotPrice(turf, "Overnight", dto.getOvernightPrice()); // ✅ Overnight
+
+            return ResponseEntity.ok("Turf and slot prices updated successfully");
+        }
+
+        // ==================== HELPER TO UPDATE SLOT PRICE ====================
+        private void updateSlotPrice(Turf turf, String slotType, Double newPrice) {
+            List<Slot> slots = slotRepository.findSlotsByTurfIdAndSlotType(turf.getTurfId(), slotType);
+            if (slots.isEmpty()) return;
+
+            for (Slot slot : slots) {
+                Double basePrice;
+
+                if (newPrice != null && newPrice > 0) {
+                    // Owner set custom price → no discount
+                    basePrice = newPrice;
+                    slot.setBasePrice(newPrice);
+                    slot.setDiscountPercent(0.0);
+                    slot.setFinalPrice(basePrice);
+                } else {
+                    // Use turf price per hour + apply discount
+                    basePrice = turf.getPricePerHour();
+                    slot.setBasePrice(basePrice);
+                    Double discount = turf.getDiscount() != null ? turf.getDiscount().doubleValue() : 0.0;
+                    slot.setDiscountPercent(discount);
+                    slot.setFinalPrice(basePrice * (1 - discount / 100));
+                }
+
+                // Sync tournament & advance %
+                slot.setTournamentPrice(turf.getTournamentSlotPrice());
+                slot.setAdvancePaymentPercentage(turf.getAdvancePaymentPercentage());
+            }
+
+            slotRepository.saveAll(slots);
+        }
     }
 
-
-
-
-}
+    

@@ -45,5 +45,12 @@ public interface SlotRepository extends JpaRepository<Slot, Long> {
 		     @Query("SELECT s FROM Slot s WHERE s.turf.turfId = :turfId AND s.slotType = :slotType")
 		     List<Slot> findSlotsByTurfIdAndSlotType(@Param("turfId") Long turfId,
 		                                            @Param("slotType") String slotType);
-		 }
+
+		     //--new 
+		   
+		     // Find slot by turf, date, and start time
+		     Optional<Slot> findByTurfAndSlotDateAndStartTime(Turf turf, LocalDate slotDate, LocalTime startTime);
+
+		     
+}
 		

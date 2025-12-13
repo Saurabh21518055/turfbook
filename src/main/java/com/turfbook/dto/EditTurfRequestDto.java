@@ -14,7 +14,7 @@ public class EditTurfRequestDto {
     private Double afternoonPrice;
     private Double eveningPrice;
     private Double nightPrice; // new field
-
+    private Double overnightPrice; // ✅ Added for overnight slot
     private Double tournamentPrice;
 
     // Getters & Setters
@@ -50,4 +50,8 @@ public class EditTurfRequestDto {
 
     public Double getTournamentPrice() { return tournamentPrice; }
     public void setTournamentPrice(Double tournamentPrice) { this.tournamentPrice = tournamentPrice; }
+
+    public Double getOvernightPrice() { return overnightPrice; } // ✅ getter
+    public void setOvernightPrice(Double overnightPrice) { this.overnightPrice = overnightPrice; } // ✅ setter
+
 }

@@ -172,7 +172,7 @@ public class SlotController {
         return ResponseEntity.ok(slots.stream().map(SlotDTO::fromEntity).toList());
     }
 
-    // ------------------ UPDATE SLOT STATUS ----------------------
+    // ------------------ UPDATE SLOT STATUS //freeze // unfrezee ----------------------
     @PutMapping("/{slotId}/status")
     public ResponseEntity<String> updateSlotStatus(
             @PathVariable Long slotId,

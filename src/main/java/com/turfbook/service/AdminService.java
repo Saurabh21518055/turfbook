@@ -430,12 +430,45 @@ public class AdminService {
         }
     }
 
-    private String getSlotType(LocalTime time) { // Determine slot type based on time
-        if (time.isBefore(LocalTime.NOON)) return "Morning"; // Before 12 PM
-        if (time.isBefore(LocalTime.of(17, 0))) return "Afternoon"; // Before 5 PM
-        if (time.isBefore(LocalTime.of(20, 0))) return "Evening"; // Before 8 PM
-        return "Night"; // After 8 PM
+//    private String getSlotType(LocalTime time) { // Determine slot type based on time
+//        if (time.isBefore(LocalTime.NOON)) return "Morning"; // Before 12 PM
+//        if (time.isBefore(LocalTime.of(17, 0))) return "Afternoon"; // Before 5 PM
+//        if (time.isBefore(LocalTime.of(20, 0))) return "Evening"; // Before 8 PM
+//        return "Night"; // After 8 PM
+//    }
+//    private String getSlotType(LocalTime time) {
+//        if (time.isBefore(LocalTime.of(4, 0))) return "Night";              // 00:00 - 03:59
+//        if (!time.isBefore(LocalTime.of(4, 0)) && time.isBefore(LocalTime.NOON)) return "Morning";  // 04:00 - 11:59
+//        if (!time.isBefore(LocalTime.NOON) && time.isBefore(LocalTime.of(16, 0))) return "Afternoon"; // 12:00 - 15:59
+//        if (!time.isBefore(LocalTime.of(16, 0)) && time.isBefore(LocalTime.of(20, 0))) return "Evening"; // 16:00 - 19:59
+//        return "Night";  // 20:00 - 23:59
+//    }
+    //-----
+    private String getSlotType(LocalTime time) {
+
+        // Overnight: 00:00 - 03:59
+        if (time.isBefore(LocalTime.of(4, 0)))
+            return "Overnight";
+
+        // Morning: 04:00 - 11:59
+        if (!time.isBefore(LocalTime.of(4, 0)) && time.isBefore(LocalTime.NOON))
+            return "Morning";
+
+        // Afternoon: 12:00 - 15:59
+        if (!time.isBefore(LocalTime.NOON) && time.isBefore(LocalTime.of(16, 0)))
+            return "Afternoon";
+
+        // Evening: 16:00 - 19:59
+        if (!time.isBefore(LocalTime.of(16, 0)) && time.isBefore(LocalTime.of(20, 0)))
+            return "Evening";
+
+        // Night: 20:00 - 23:59
+        return "Night";
     }
+
+    
+
+
 
 } 
 

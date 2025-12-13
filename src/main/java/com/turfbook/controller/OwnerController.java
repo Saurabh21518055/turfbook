@@ -174,6 +174,7 @@ import com.turfbook.dto.TurfDTO;
 import com.turfbook.dto.TurfImageDTO;
 import com.turfbook.model.Owner;
 import com.turfbook.model.Turf;
+import com.turfbook.model.TurfImage;
 import com.turfbook.repository.OwnerRepository;
 import com.turfbook.repository.SlotRepository;
 import com.turfbook.repository.TurfImageRepository;
@@ -182,6 +183,8 @@ import com.turfbook.service.OwnerService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -228,10 +231,10 @@ public class OwnerController {
     }
 
     // Get owner image by ID
-    @GetMapping("/{id}/image")
-    public ResponseEntity<byte[]> getOwnerImage(@PathVariable Long id) {
-        return ownerService.getTempOwnerImage(id);
-    }
+//    @GetMapping("/{id}/image")
+//    public ResponseEntity<byte[]> getOwnerImage(@PathVariable Long id) {
+//        return ownerService.getTempOwnerImage(id);
+//    }
 
     // Owner login
     @PostMapping("/login")
@@ -329,6 +332,348 @@ public class OwnerController {
                 "owner", owner,
                 "turfs", turfDTOs
         ));
+    }  
+ @PostMapping(value = "/turfs/{turfId}/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> uploadTurfImages(
+            @PathVariable Long turfId,
+            @RequestParam("images[]") MultipartFile[] images) {
+
+        Turf turf = turfRepository.findById(turfId).orElse(null);
+        if (turf == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "Turf not found"));
+        }
+
+        if (images.length > 6) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", "Maximum 6 images allowed"));
+        }
+
+        try {
+            for (MultipartFile file : images) {
+                if (!file.isEmpty()) {
+                    TurfImage img = new TurfImage();
+                    img.setTurf(turf);
+                    img.setImageData(file.getBytes());
+                    img.setImageFileName(file.getOriginalFilename());
+                    img.setImageContentType(file.getContentType());
+                    turfImageRepository.save(img);
+                }
+            }
+
+            List<String> urls = turfImageRepository.findByTurf(turf).stream()
+                    .map(img -> "data:" + img.getImageContentType() +
+                            ";base64," + Base64.getEncoder()
+                            .encodeToString(img.getImageData()))
+                    .collect(Collectors.toList());
+
+            return ResponseEntity.ok(Map.of("images", urls));
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "Could not upload images"));
+        }
+    }
+
+    @DeleteMapping("/turfs/{turfId}/images")
+    public ResponseEntity<?> deleteTurfImage(
+            @PathVariable Long turfId,
+            @RequestBody Map<String, String> body) {
+
+        String imageUrl = body.get("imageUrl");
+        if (imageUrl == null) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", "Missing imageUrl"));
+        }
+
+        Turf turf = turfRepository.findById(turfId).orElse(null);
+        if (turf == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "Turf not found"));
+        }
+
+        List<TurfImage> images = turfImageRepository.findByTurf(turf);
+        TurfImage toRemove = null;
+        for (TurfImage img : images) {
+            String base64 = "data:" + img.getImageContentType() +
+                    ";base64," + Base64.getEncoder()
+                    .encodeToString(img.getImageData());
+            if (base64.equals(imageUrl)) {
+                toRemove = img;
+                break;
+            }
+        }
+
+        if (toRemove != null) {
+            turfImageRepository.delete(toRemove);
+        }
+
+        List<String> updatedUrls = turfImageRepository.findByTurf(turf).stream()
+                .map(img -> "data:" + img.getImageContentType() +
+                        ";base64," + Base64.getEncoder()
+                        .encodeToString(img.getImageData()))
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(Map.of("images", updatedUrls));
+    }
+
+    // <-- NEW METHOD ADDED TO FETCH TURF IMAGES FOR DASHBOARD -->
+    @GetMapping("/turfs/{turfId}/images")
+    public ResponseEntity<?> getTurfImages(@PathVariable Long turfId) {
+        Turf turf = turfRepository.findById(turfId).orElse(null);
+        if (turf == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "Turf not found"));
+        }
+
+        List<String> urls = turfImageRepository.findByTurf(turf).stream()
+                .map(img -> "data:" + img.getImageContentType() +
+                        ";base64," + Base64.getEncoder()
+                        .encodeToString(img.getImageData()))
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(Map.of("images", urls));
     }
 
 }
+
+//----------------------
+//package com.turfbook.controller;
+//
+//import com.fasterxml.jackson.databind.ObjectMapper;
+//import com.turfbook.config.JwtUtil;
+//import com.turfbook.dto.ErrorResponseDto;
+//import com.turfbook.dto.LoginRequestDto;
+//import com.turfbook.dto.LoginResponseDto;
+//import com.turfbook.dto.OwnerRegistrationDto;
+//import com.turfbook.dto.TurfDTO;
+//import com.turfbook.model.Owner;
+//import com.turfbook.model.Turf;
+//import com.turfbook.model.TurfImage;
+//import com.turfbook.repository.OwnerRepository;
+//import com.turfbook.repository.SlotRepository;
+//import com.turfbook.repository.TurfImageRepository;
+//import com.turfbook.repository.TurfRepository;
+//import com.turfbook.service.OwnerService;
+//
+//import jakarta.servlet.http.HttpServletRequest;
+//import org.springframework.beans.factory.annotation.Autowired;
+//import org.springframework.http.HttpStatus;
+//import org.springframework.http.MediaType;
+//import org.springframework.http.ResponseEntity;
+//import org.springframework.web.bind.annotation.*;
+//import org.springframework.web.multipart.MultipartFile;
+//
+//import java.util.Base64;
+//import java.util.List;
+//import java.util.Map;
+//import java.util.stream.Collectors;
+//
+//@RestController
+//@RequestMapping("/api/owners")
+//public class OwnerController {
+//
+//    @Autowired
+//    private OwnerService ownerService;
+//
+//    @Autowired
+//    private ObjectMapper objectMapper;
+//
+//    @Autowired
+//    private TurfRepository turfRepository;
+//
+//    @Autowired
+//    private SlotRepository slotRepository;
+//
+//    @Autowired
+//    private TurfImageRepository turfImageRepository;
+//
+//    @Autowired
+//    private OwnerRepository ownerRepository;
+//
+//    @Autowired
+//    private JwtUtil jwtUtil;
+//
+//    // Owner registration
+//    @PostMapping(path = "/register", consumes = {"multipart/form-data"})
+//    public ResponseEntity<String> registerOwner(
+//            @RequestPart("data") String data,
+//            @RequestPart(value = "image", required = false) MultipartFile image) throws Exception {
+//
+//        OwnerRegistrationDto dto = objectMapper.readValue(data, OwnerRegistrationDto.class);
+//        String result = ownerService.registerOwner(dto, image);
+//        return ResponseEntity.ok(result);
+//    }
+//
+//    // Get owner image by ID
+//    @GetMapping("/{id}/image")
+//    public ResponseEntity<byte[]> getOwnerImage(@PathVariable Long id) {
+//        return ownerService.getTempOwnerImage(id);
+//    }
+//
+//    // Owner login
+//    @PostMapping("/login")
+//    public ResponseEntity<?> ownerLogin(@RequestBody LoginRequestDto req) {
+//        try {
+//            boolean valid = ownerService.login(req.getEmail(), req.getPassword());
+//
+//            if (!valid) {
+//                return ResponseEntity.status(401).body(new ErrorResponseDto("Invalid credentials"));
+//            }
+//
+//            String token = jwtUtil.generateToken(req.getEmail(), "OWNER");
+//            return ResponseEntity.ok(new LoginResponseDto(req.getEmail(), "OWNER", token));
+//
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//            return ResponseEntity.status(500).body(new ErrorResponseDto("Server error: " + e.getMessage()));
+//        }
+//    }
+//
+//    @GetMapping("/me")
+//    public ResponseEntity<?> getOwnerDetails(HttpServletRequest request) {
+//        String authHeader = request.getHeader("Authorization");
+//        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+//            return ResponseEntity.status(401)
+//                    .body(Map.of("error", "Unauthorized - Token missing"));
+//        }
+//
+//        String token = authHeader.substring(7);
+//        String email = jwtUtil.extractUsername(token);
+//
+//        Owner owner = ownerRepository.findByEmail(email).orElse(null);
+//        if (owner == null) {
+//            return ResponseEntity.status(404)
+//                    .body(Map.of("error", "Owner not found"));
+//        }
+//
+//        List<Turf> turfs = turfRepository.findByOwner(owner);
+//
+//        List<TurfDTO> turfDTOs = turfs.stream().map(turf -> {
+//            TurfDTO dto = new TurfDTO();
+//            dto.setTurfId(turf.getTurfId());
+//            dto.setTurfName(turf.getTurfName());
+//            dto.setPricePerHour(turf.getPricePerHour());
+//            dto.setTournamentSlotPrice(turf.getTournamentSlotPrice());
+//            dto.setRating(turf.getRating());
+//
+//            // Convert TurfImage entities to Base64 URLs
+//            List<String> imageUrls = turf.getImages() != null ? 
+//                turf.getImages().stream()
+//                    .map(img -> "data:" + img.getImageContentType() + ";base64," +
+//                                Base64.getEncoder().encodeToString(img.getImageData()))
+//                    .collect(Collectors.toList())
+//                : List.of();
+//            dto.setImageUrls(imageUrls);
+//
+//            return dto;
+//        }).collect(Collectors.toList());
+//
+//        return ResponseEntity.ok(Map.of(
+//                "owner", owner,
+//                "turfs", turfDTOs
+//        ));
+//    }
+//
+//    @PostMapping(value = "/turfs/{turfId}/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+//    public ResponseEntity<?> uploadTurfImages(
+//            @PathVariable Long turfId,
+//            @RequestParam("images[]") MultipartFile[] images) {
+//
+//        Turf turf = turfRepository.findById(turfId).orElse(null);
+//        if (turf == null) {
+//            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+//                    .body(Map.of("error", "Turf not found"));
+//        }
+//
+//        if (images.length > 6) {
+//            return ResponseEntity.badRequest()
+//                    .body(Map.of("error", "Maximum 6 images allowed"));
+//        }
+//
+//        try {
+//            for (MultipartFile file : images) {
+//                if (!file.isEmpty()) {
+//                    TurfImage img = new TurfImage();
+//                    img.setTurf(turf);
+//                    img.setImageData(file.getBytes());
+//                    img.setImageFileName(file.getOriginalFilename());
+//                    img.setImageContentType(file.getContentType());
+//                    turfImageRepository.save(img);
+//                }
+//            }
+//
+//            List<String> urls = turfImageRepository.findByTurf(turf).stream()
+//                    .map(img -> "data:" + img.getImageContentType() +
+//                            ";base64," + Base64.getEncoder()
+//                            .encodeToString(img.getImageData()))
+//                    .collect(Collectors.toList());
+//
+//            return ResponseEntity.ok(Map.of("images", urls));
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+//                    .body(Map.of("error", "Could not upload images"));
+//        }
+//    }
+//
+//    @DeleteMapping("/turfs/{turfId}/images")
+//    public ResponseEntity<?> deleteTurfImage(
+//            @PathVariable Long turfId,
+//            @RequestBody Map<String, String> body) {
+//
+//        String imageUrl = body.get("imageUrl");
+//        if (imageUrl == null) {
+//            return ResponseEntity.badRequest()
+//                    .body(Map.of("error", "Missing imageUrl"));
+//        }
+//
+//        Turf turf = turfRepository.findById(turfId).orElse(null);
+//        if (turf == null) {
+//            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+//                    .body(Map.of("error", "Turf not found"));
+//        }
+//
+//        List<TurfImage> images = turfImageRepository.findByTurf(turf);
+//        TurfImage toRemove = null;
+//        for (TurfImage img : images) {
+//            String base64 = "data:" + img.getImageContentType() +
+//                    ";base64," + Base64.getEncoder()
+//                    .encodeToString(img.getImageData());
+//            if (base64.equals(imageUrl)) {
+//                toRemove = img;
+//                break;
+//            }
+//        }
+//
+//        if (toRemove != null) {
+//            turfImageRepository.delete(toRemove);
+//        }
+//
+//        List<String> updatedUrls = turfImageRepository.findByTurf(turf).stream()
+//                .map(img -> "data:" + img.getImageContentType() +
+//                        ";base64," + Base64.getEncoder()
+//                        .encodeToString(img.getImageData()))
+//                .collect(Collectors.toList());
+//
+//        return ResponseEntity.ok(Map.of("images", updatedUrls));
+//    }
+//
+//    // <-- NEW METHOD ADDED TO FETCH TURF IMAGES FOR DASHBOARD -->
+//    @GetMapping("/turfs/{turfId}/images")
+//    public ResponseEntity<?> getTurfImages(@PathVariable Long turfId) {
+//        Turf turf = turfRepository.findById(turfId).orElse(null);
+//        if (turf == null) {
+//            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+//                    .body(Map.of("error", "Turf not found"));
+//        }
+//
+//        List<String> urls = turfImageRepository.findByTurf(turf).stream()
+//                .map(img -> "data:" + img.getImageContentType() +
+//                        ";base64," + Base64.getEncoder()
+//                        .encodeToString(img.getImageData()))
+//                .collect(Collectors.toList());
+//
+//        return ResponseEntity.ok(Map.of("images", urls));
+//    }
+//}
